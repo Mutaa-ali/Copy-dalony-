@@ -1,0 +1,257 @@
+{
+  "entities": {
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Publicly visible social profile without private PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "Public display name." },
+        "handle": { "type": "string", "description": "Public handle." },
+        "bio": { "type": "string", "description": "Short member biography." },
+        "location": { "type": "string", "description": "City or neighborhood." },
+        "interests": { "type": "array", "description": "Community interest tags (max 6)." },
+        "followersCount": { "type": "integer", "description": "Cached follower count." },
+        "followingCount": { "type": "integer", "description": "Cached following count." },
+        "postsCount": { "type": "integer", "description": "Cached authored post count." },
+        "visibility": { "type": "string", "enum": ["PUBLIC"], "description": "Public directory marker." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId", "displayName", "handle", "bio", "location", "interests",
+        "followersCount", "followingCount", "postsCount", "visibility",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "FollowEdge": {
+      "title": "FollowEdge",
+      "description": "Owner-scoped record of another profile followed by the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "targetUserId": { "type": "string" },
+        "targetName": { "type": "string" },
+        "targetHandle": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "targetUserId", "targetName", "targetHandle", "createdAt"]
+    },
+    "FollowerRecord": {
+      "title": "FollowerRecord",
+      "description": "Public follower edge stored under a member's profile.",
+      "type": "object",
+      "properties": {
+        "targetUserId": { "type": "string" },
+        "followerId": { "type": "string" },
+        "followerName": { "type": "string" },
+        "followerHandle": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["PUBLIC"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetUserId", "followerId", "followerName", "followerHandle", "visibility", "createdAt"]
+    },
+    "SocialPost": {
+      "title": "SocialPost",
+      "description": "Community news feed or group post.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorHandle": { "type": "string" },
+        "authorLocation": { "type": "string" },
+        "groupId": { "type": "string" },
+        "groupName": { "type": "string" },
+        "caption": { "type": "string" },
+        "topicTag": { "type": "string", "enum": ["GENERAL", "COMMUNITY", "EVENTS", "HOBBIES", "FOOD", "PHOTOS"] },
+        "locationTag": { "type": "string" },
+        "photoBase64": { "type": "string" },
+        "likesCount": { "type": "integer" },
+        "reactionCounts": { "type": "object", "description": "Per-emoji interaction counts keyed by ReactionType." },
+        "commentsCount": { "type": "integer" },
+        "visibility": { "type": "string", "enum": ["PUBLIC"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "authorId", "authorName", "authorHandle", "authorLocation", "groupId", "groupName",
+        "caption", "topicTag", "locationTag", "photoBase64", "likesCount", "reactionCounts",
+        "commentsCount", "visibility", "createdAt", "updatedAt"
+      ]
+    },
+    "SocialStory": {
+      "title": "SocialStory",
+      "description": "Short-lived story update shown at the top of the feed.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorHandle": { "type": "string" },
+        "caption": { "type": "string" },
+        "photoBase64": { "type": "string" },
+        "backgroundStyle": { "type": "string", "enum": ["COBALT", "EMERALD", "SUNSET", "SLATE"] },
+        "visibility": { "type": "string", "enum": ["PUBLIC"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "authorHandle", "caption", "photoBase64", "backgroundStyle", "visibility", "createdAt"]
+    },
+    "CommunityGroup": {
+      "title": "CommunityGroup",
+      "description": "Public interest or neighborhood group space.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string", "enum": ["GENERAL", "COMMUNITY", "EVENTS", "HOBBIES", "FOOD", "PHOTOS"] },
+        "creatorId": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "membersCount": { "type": "integer" },
+        "visibility": { "type": "string", "enum": ["PUBLIC"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "description", "category", "creatorId", "creatorName", "membersCount", "visibility", "createdAt", "updatedAt"]
+    },
+    "GroupMember": {
+      "title": "GroupMember",
+      "description": "Membership record inside a community group.",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string" },
+        "userId": { "type": "string" },
+        "memberName": { "type": "string" },
+        "memberHandle": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["PUBLIC"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupId", "userId", "memberName", "memberHandle", "visibility", "createdAt"]
+    },
+    "JoinedGroupEdge": {
+      "title": "JoinedGroupEdge",
+      "description": "Owner-scoped index of joined groups.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "groupId": { "type": "string" },
+        "groupName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "groupId", "groupName", "createdAt"]
+    },
+    "PostLikeRecord": {
+      "title": "PostLikeRecord",
+      "description": "Per-user reaction record on a post.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "postId": { "type": "string" },
+        "reaction": { "type": "string", "enum": ["LIKE", "LOVE", "CELEBRATE", "HAHA", "WOW"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "postId", "reaction", "createdAt", "updatedAt"]
+    },
+    "PostComment": {
+      "title": "PostComment",
+      "description": "Comment on a community post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorHandle": { "type": "string" },
+        "body": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["PUBLIC"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorId", "authorName", "authorHandle", "body", "visibility", "createdAt", "updatedAt"]
+    },
+    "PostBookmark": {
+      "title": "PostBookmark",
+      "description": "User-owned saved post bookmark.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "postId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "postId", "createdAt"]
+    },
+    "SocialNotification": {
+      "title": "SocialNotification",
+      "description": "In-app social activity alert for reactions, comments, and followers.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string" },
+        "actorId": { "type": "string" },
+        "actorName": { "type": "string" },
+        "actorHandle": { "type": "string" },
+        "type": { "type": "string", "enum": ["LIKE", "COMMENT", "FOLLOW"] },
+        "postId": { "type": "string" },
+        "previewText": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "recipientId", "actorId", "actorName", "actorHandle", "type",
+        "postId", "previewText", "read", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public social profiles without PII."
+    },
+    "/publicProfiles/{targetUserId}/followers/{followerId}": {
+      "schema": { "$ref": "#/entities/FollowerRecord" },
+      "description": "Public follower edges for a profile."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/SocialPost" },
+      "description": "Public news feed and group posts."
+    },
+    "/posts/{postId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/PostLikeRecord" },
+      "description": "Per-user reactions on a post."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/PostComment" },
+      "description": "Comments on a post."
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/SocialStory" },
+      "description": "Public stories bar entries."
+    },
+    "/groups/{groupId}": {
+      "schema": { "$ref": "#/entities/CommunityGroup" },
+      "description": "Community groups directory."
+    },
+    "/groups/{groupId}/members/{userId}": {
+      "schema": { "$ref": "#/entities/GroupMember" },
+      "description": "Members of a community group."
+    },
+    "/users/{userId}/joinedGroups/{groupId}": {
+      "schema": { "$ref": "#/entities/JoinedGroupEdge" },
+      "description": "Owner-scoped joined groups."
+    },
+    "/users/{userId}/following/{targetUserId}": {
+      "schema": { "$ref": "#/entities/FollowEdge" },
+      "description": "Owner-scoped followed friends/members."
+    },
+    "/users/{userId}/likedPosts/{postId}": {
+      "schema": { "$ref": "#/entities/PostLikeRecord" },
+      "description": "Owner-scoped index of reacted posts."
+    },
+    "/users/{userId}/bookmarks/{postId}": {
+      "schema": { "$ref": "#/entities/PostBookmark" },
+      "description": "Owner-scoped saved post bookmarks."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/SocialNotification" },
+      "description": "Owner-scoped social activity notifications."
+    }
+  }
+}

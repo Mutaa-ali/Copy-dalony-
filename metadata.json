@@ -1,0 +1,6 @@
+{
+  "name": "Dalony",
+  "description": "Dalony — community social network for friends, groups, live stories, reactions, and discussions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
